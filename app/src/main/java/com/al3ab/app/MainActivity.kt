@@ -104,7 +104,7 @@ class MainActivity : Activity() {
         parent.addView(text("التصنيفات", 16f, white, true), margins(bottom = 8))
         parent.addView(categoryStrip())
         parent.addView(section("ألعاب المكتبة", games.size))
-        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; tag = "game-list" }
         parent.addView(list)
         renderGameCards(list, filteredGames())
     }
@@ -114,7 +114,7 @@ class MainActivity : Activity() {
         parent.addView(text("تُحدّث القائمة من الفهرس المركزي دون تحديث التطبيق.", 13f, muted), margins(top = 5, bottom = 14))
         searchBox(parent)
         parent.addView(categoryStrip())
-        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; tag = "game-list" }
         parent.addView(list, margins(top = 12))
         renderGameCards(list, filteredGames())
     }
