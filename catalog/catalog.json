@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-11-30",
+  "games": [
+    {
+      "id": "planet-explorer",
+      "name": "Planet Explorer",
+      "version": "0.6.0",
+      "description": "لعبة استكشاف كواكب ثلاثية الأبعاد. يجري تجهيز حزمة مستقلة قابلة للتنزيل والتشغيل من داخل المنصة.",
+      "category": "adventure",
+      "iconUrl": "",
+      "packageUrl": "",
+      "size": 0,
+      "sha256": "",
+      "offlineSupported": false,
+      "availability": "coming_soon",
+      "sourceRepository": "https://github.com/mostafasiho928-commits/planet-explorer-v6"
+    }
+  ]
+}
