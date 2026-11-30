@@ -7,7 +7,7 @@
 - التطبيق: https://github.com/mostafasiho928-commits/al3ab-android
 - اللعبة الأولى: https://github.com/mostafasiho928-commits/planet-explorer-v6
 - الفرع: `main`
-- آخر تغيير عند إنشاء هذا السجل: `179ddf995cf1344facaf2ef1e5d3fb7f83200a77`
+- آخر تغيير في كود التطبيق: `edb2c82cc5a55b26fcdee5d5e22194b01057d7f8`
 
 ## الإصدارات
 
@@ -52,6 +52,13 @@
 - Planet Explorer مدرجة في `catalog/catalog.json`.
 - حالتها `coming_soon` لأن مستودع اللعبة يحتوي حالياً على ملف HTML منفرد، ولم تُنشر حزمة ZIP كاملة مع الحجم والبصمة.
 - لا تحول الحالة إلى `available` قبل تجهيز ZIP واختبار تشغيله محلياً.
+
+## آخر بناء سحابي
+
+- Run #32: نجح البناء بالكامل بتاريخ 2026-11-30.
+- تم بناء Debug APK ورفع Artifact باسم `Al3ab-debug-APK`.
+- لم تُضف أسرار التوقيع إلى GitHub بعد؛ لذلك هذا البناء استخدم مفتاح Debug الافتراضي ولا يُعد النسخة ذات التوقيع الدائم.
+- تم تنزيل الـ APK وفحص سلامة ZIP الخاص بالـ Artifact.
 
 ## الاختبارات المطلوبة التالية
 
