@@ -73,7 +73,7 @@ class GamePlayerActivity : Activity() {
                     view: WebView?,
                     request: WebResourceRequest?
                 ): Boolean {
-                    val uri = request.url
+                    val uri = request?.url ?: return true
                     val allowed = uri.scheme == "https" &&
                         uri.host == WebViewAssetLoader.DEFAULT_DOMAIN &&
                         (uri.path ?: "").startsWith("/games/$gameId/")
