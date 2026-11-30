@@ -82,7 +82,9 @@ object GameInstaller {
 
             val digest = MessageDigest.getInstance("SHA-256")
             try {
-                if (!connection.url.protocol.equals("https", ignoreCase = true)) {\n                    throw IllegalStateException("تم رفض تحويل التنزيل إلى اتصال غير آمن")\n                }\n                if (connection.responseCode !in 200..299) {
+                if (!connection.url.protocol.equals("https", ignoreCase = true)) {
+                    throw IllegalStateException("تم رفض تحويل التنزيل إلى اتصال غير آمن")
+                }\n                if (connection.responseCode !in 200..299) {
                     throw IllegalStateException("فشل التنزيل: HTTP ${connection.responseCode}")
                 }
 
