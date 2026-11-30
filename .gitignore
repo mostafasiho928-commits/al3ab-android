@@ -1,0 +1,17 @@
+# Local machine files
+local.properties
+.gradle/
+.idea/
+*.iml
+
+# Build outputs
+**/build/
+*.apk
+*.aab
+
+# Signing material — never commit these to the public repository
+*.jks
+*.keystore
+*.p12
+*.pem
+.env
