@@ -1,0 +1,69 @@
+name: Package Planet Explorer
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/package-planet-explorer.yml"
+      - "tools/package_planet_explorer.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: al3ab-planet-explorer-package
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout Al3ab
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Fetch Planet Explorer source
+        run: |
+          git clone --depth 1 https://github.com/mostafasiho928-commits/planet-explorer-v6.git planet-source
+          test -s planet-source/planet-explorer-v6.html
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build offline package and update catalog
+        run: python tools/package_planet_explorer.py
+
+      - name: Verify package metadata and diff
+        run: |
+          python - <<'PY'
+          import hashlib, json, pathlib, zipfile
+          root = pathlib.Path(".")
+          catalog = json.loads((root / "catalog/catalog.json").read_text(encoding="utf-8"))
+          game = next(g for g in catalog["games"] if g["id"] == "planet-explorer")
+          package = root / "catalog/games/planet-explorer-0.6.0.zip"
+          assert package.is_file()
+          assert package.stat().st_size == game["size"]
+          assert hashlib.sha256(package.read_bytes()).hexdigest() == game["sha256"]
+          with zipfile.ZipFile(package) as z:
+              assert z.testzip() is None
+              assert "index.html" in z.namelist()
+          print("Catalog size/hash and ZIP integrity verified.")
+          PY
+
+      - name: Commit package and catalog
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog/games/planet-explorer-0.6.0.zip catalog/catalog.json PROJECT_STATUS.md
+          if git diff --cached --quiet; then
+            echo "No package changes to commit."
+          else
+            git commit -m "Package Planet Explorer for offline Al3ab installation"
+            git push origin HEAD:main
+          fi
