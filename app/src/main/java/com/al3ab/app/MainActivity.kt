@@ -264,7 +264,7 @@ class MainActivity : Activity() {
 
         val library = card().apply { setPadding(dp(16), dp(16), dp(16), dp(16)) }
         library.addView(text("مكتبة الألعاب", 16f, white, true))
-        library.addView(text("المصدر: ${when (catalogSource) { "network" -> \"الخادم\"; "cache" -> "نسخة محفوظة"; else -> "غير متاح" }}", 12f, muted), margins(top = 5, bottom = 12))
+        library.addView(text("المصدر: ${when (catalogSource) { "network" -> "الخادم"; "cache" -> "نسخة محفوظة"; else -> "غير متاح" }}", 12f, muted), margins(top = 5, bottom = 12))
         library.addView(button("تحديث المكتبة", accent, accentText) { refreshCatalog(true) })
         parent.addView(library, margins(bottom = 12))
 
