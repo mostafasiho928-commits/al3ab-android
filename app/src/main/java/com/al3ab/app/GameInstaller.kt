@@ -82,11 +82,11 @@ object GameInstaller {
 
             val digest = MessageDigest.getInstance("SHA-256")
             try {
-                if (connection.responseCode !in 200..299) {
+                if (!connection.url.protocol.equals("https", ignoreCase = true)) {\n                    throw IllegalStateException("تم رفض تحويل التنزيل إلى اتصال غير آمن")\n                }\n                if (connection.responseCode !in 200..299) {
                     throw IllegalStateException("فشل التنزيل: HTTP ${connection.responseCode}")
                 }
 
-                val advertisedLength = connection.contentLengthLong
+                val advertisedLength = connection.getHeaderField("Content-Length")?.toLongOrNull() ?: -1L
                 if (advertisedLength > MAX_DOWNLOAD_BYTES) {
                     throw IllegalStateException("حزمة اللعبة أكبر من الحد المسموح")
                 }
@@ -116,7 +116,7 @@ object GameInstaller {
                 throw IllegalStateException("حجم الملف لا يطابق بيانات الفهرس")
             }
 
-            val actualHash = digest.digest().joinToString("") { "%02x".format(it) }
+            val actualHash = digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xff) }
             if (!actualHash.equals(game.sha256, ignoreCase = true)) {
                 throw IllegalStateException("فشل التحقق من سلامة اللعبة (SHA-256)")
             }
