@@ -25,8 +25,6 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
-          # The action's default package list includes the retired "tools" package.
-          # Install only current SDK packages explicitly in the next step.
           packages: ''
           accept-android-sdk-licenses: true
           log-accepted-android-sdk-licenses: false
@@ -43,11 +41,49 @@ jobs:
         with:
           gradle-version: '8.13'
 
-      - name: Build APK
-        run: gradle assembleDebug --no-daemon
+      - name: Prepare stable signing key
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.AL3AB_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.AL3AB_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.AL3AB_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.AL3AB_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            KEYSTORE_PATH="$RUNNER_TEMP/al3ab-upload-key.jks"
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+            test -s "$KEYSTORE_PATH"
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+            echo "keystore_path=$KEYSTORE_PATH" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "Stable signing secrets are not configured; using the standard debug key."
+          fi
 
-      - name: Upload APK
+      - name: Build APK
+        env:
+          AL3AB_KEYSTORE_PATH: ${{ steps.signing.outputs.keystore_path }}
+          AL3AB_KEYSTORE_PASSWORD: ${{ secrets.AL3AB_KEYSTORE_PASSWORD }}
+          AL3AB_KEY_ALIAS: ${{ secrets.AL3AB_KEY_ALIAS }}
+          AL3AB_KEY_PASSWORD: ${{ secrets.AL3AB_KEY_PASSWORD }}
+        run: |
+          if [ "${{ steps.signing.outputs.configured }}" = "true" ]; then
+            gradle assembleDebug assembleRelease --no-daemon
+          else
+            gradle assembleDebug --no-daemon
+          fi
+
+      - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: Al3ab-debug-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Upload Stable Release APK
+        if: steps.signing.outputs.configured == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Al3ab-release-APK
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
