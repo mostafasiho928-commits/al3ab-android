@@ -34,24 +34,52 @@ class MainActivity : Activity() {
     private var installMessage = ""
     private lateinit var host: FrameLayout
 
-    private val bg = Color.rgb(10, 15, 28)
-    private val panel = Color.rgb(20, 29, 48)
-    private val soft = Color.rgb(28, 41, 65)
-    private val blue = Color.rgb(83, 158, 245)
-    private val green = Color.rgb(92, 205, 157)
-    private val orange = Color.rgb(255, 184, 91)
-    private val white = Color.rgb(241, 245, 252)
-    private val muted = Color.rgb(160, 174, 196)
+    private var themeMode = "system"
+    private var dark = true
+    private var bg = Color.rgb(13, 20, 29)
+    private var panel = Color.rgb(25, 36, 49)
+    private var soft = Color.rgb(36, 51, 66)
+    private var accent = Color.rgb(101, 214, 196)
+    private var accentText = Color.rgb(8, 44, 43)
+    private var blue = accent
+    private var green = accent
+    private var orange = Color.rgb(233, 185, 104)
+    private var white = Color.rgb(242, 245, 247)
+    private var muted = Color.rgb(165, 177, 189)
+    private var danger = Color.rgb(87, 50, 60)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = bg
-        window.navigationBarColor = bg
+        themeMode = getSharedPreferences("al3ab_preferences", MODE_PRIVATE).getString("theme_mode", "system") ?: "system"
+        applyPalette()
         render()
         refreshCatalog(false)
     }
 
+
+    private fun applyPalette() {
+        val systemDark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        dark = when (themeMode) { "dark" -> true; "light" -> false; else -> systemDark }
+        bg = Color.parseColor(if (dark) "#0D141D" else "#F4F7F8")
+        panel = Color.parseColor(if (dark) "#192431" else "#FFFFFF")
+        soft = Color.parseColor(if (dark) "#243342" else "#E8EFF1")
+        accent = Color.parseColor("#65D6C4")
+        accentText = Color.parseColor("#082C2B")
+        blue = accent; green = accent
+        orange = Color.parseColor("#E9B968")
+        white = Color.parseColor(if (dark) "#F2F5F7" else "#17232D")
+        muted = Color.parseColor(if (dark) "#A5B1BD" else "#687985")
+        danger = Color.parseColor(if (dark) "#57323C" else "#F7E6E9")
+        window.statusBarColor = bg
+        window.navigationBarColor = bg
+        var flags = 0
+        if (!dark) flags = flags or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+        if (!dark && android.os.Build.VERSION.SDK_INT >= 26) flags = flags or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        window.decorView.systemUiVisibility = flags
+    }
+
     private fun render() {
+        applyPalette()
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(bg)
@@ -65,7 +93,7 @@ class MainActivity : Activity() {
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val titles = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
         titles.addView(text("ألعاب", 25f, white, true))
-        titles.addView(text("منصة ألعاب HTML5", 12f, muted))
+        titles.addView(text("مساحتك لاكتشاف الألعاب", 12f, muted))
         row.addView(titles)
         row.addView(button(if (loadingCatalog) "..." else "تحديث", blue, Color.WHITE) { refreshCatalog(true) })
         header.addView(row)
@@ -95,18 +123,49 @@ class MainActivity : Activity() {
     }
 
     private fun buildHome(parent: LinearLayout) {
-        val hero = card().apply { setPadding(dp(19), dp(18), dp(19), dp(18)) }
-        hero.addView(text("مرحباً بك في عالم الألعاب", 12f, blue, true))
-        hero.addView(text("اكتشف. نزّل. العب.", 27f, white, true), margins(top = 7, bottom = 5))
-        hero.addView(text("مكتبة واحدة لألعاب HTML5، مع إمكانية تنزيل الألعاب وتشغيلها دون اتصال عندما تدعم ذلك.", 13f, muted))
-        parent.addView(hero, margins(bottom = 16))
-        searchBox(parent)
-        parent.addView(text("التصنيفات", 16f, white, true), margins(bottom = 8))
+        val featured = games.firstOrNull()
+        val hero = card().apply {
+            setPadding(dp(19), dp(18), dp(19), dp(18))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                if (dark) intArrayOf(Color.parseColor("#183B43"), Color.parseColor("#172B3C"))
+                else intArrayOf(Color.parseColor("#D4F3EC"), Color.parseColor("#DCEAF4"))).apply { cornerRadius = dp(22).toFloat() }
+        }
+        hero.addView(text("✦  اختيار مميز", 12f, orange, true))
+        hero.addView(text(featured?.name ?: "عالم من الألعاب بانتظارك", 25f, white, true), margins(top = 14))
+        hero.addView(text(featured?.description ?: "اكتشف ألعاباً ممتعة، نزّل ما تحب، والعب في أي وقت.", 13f, muted), margins(top = 7, bottom = 16))
+        val actionRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        actionRow.addView(button(if (featured == null) "استكشف المكتبة" else "اكتشف اللعبة", accent, accentText) {
+            if (featured != null) { selectedGame = featured; page = Page.DETAILS } else page = Page.LIBRARY
+            render()
+        }, LinearLayout.LayoutParams(0, dp(44), 1f))
+        actionRow.addView(TextView(this).apply { text = "🎮"; textSize = 38f; gravity = Gravity.CENTER }, LinearLayout.LayoutParams(dp(68), dp(52)))
+        hero.addView(actionRow)
+        parent.addView(hero, margins(bottom = 20))
+
+        parent.addView(section("تصفح حسب النوع", 5))
         parent.addView(categoryStrip())
-        parent.addView(section("ألعاب المكتبة", games.size))
+        parent.addView(section("اكتشف ألعاباً", games.size))
+        if (games.isEmpty()) {
+            empty(parent, "🎮", "المكتبة تستعد", if (loadingCatalog) "جارٍ تحميل الألعاب..." else "اسحب للتحديث أو تحقق من الاتصال.")
+        } else {
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
+            games.take(8).forEach { game ->
+                val tile = card().apply { setPadding(dp(11), dp(11), dp(11), dp(11)); isClickable = true; isFocusable = true
+                    setOnClickListener { selectedGame = game; page = Page.DETAILS; render() } }
+                tile.addView(TextView(this).apply {
+                    text = categoryEmoji(game.category); textSize = 38f; gravity = Gravity.CENTER
+                    background = rounded(soft, 14)
+                }, LinearLayout.LayoutParams(-1, dp(92)))
+                tile.addView(text(game.name, 14f, white, true), margins(top = 9))
+                tile.addView(text(categoryName(game.category), 11f, muted), margins(top = 3))
+                row.addView(tile, LinearLayout.LayoutParams(dp(165), dp(165)).apply { marginStart = dp(10) })
+            }
+            parent.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(row) }, margins(bottom = 12))
+        }
+        parent.addView(section("جميع الألعاب", games.size))
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; tag = "game-list" }
         parent.addView(list)
-        renderGameCards(list, filteredGames())
+        renderGameCards(list, filteredGames().take(4))
     }
 
     private fun buildLibrary(parent: LinearLayout) {
@@ -165,8 +224,8 @@ class MainActivity : Activity() {
             box.addView(text(game.name, 16f, white, true))
             box.addView(text("الإصدار ${game.version}", 12f, muted), margins(top = 4, bottom = 11))
             val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            actions.addView(button("تشغيل", green, Color.rgb(7, 26, 23)) { launch(game.id) }, LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginEnd = dp(5) })
-            actions.addView(button("حذف", Color.rgb(90, 48, 60), white) { confirmDelete(game) }, LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginStart = dp(5) })
+            actions.addView(button("تشغيل", accent, accentText) { launch(game.id) }, LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginEnd = dp(5) })
+            actions.addView(button("حذف", danger, white) { confirmDelete(game) }, LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginStart = dp(5) })
             box.addView(actions)
             parent.addView(box, margins(bottom = 10))
         }
@@ -174,24 +233,47 @@ class MainActivity : Activity() {
 
     private fun buildSettings(parent: LinearLayout) {
         val version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName ?: "?" }.getOrDefault("?")
-        parent.addView(text("الإعدادات", 24f, white, true))
-        parent.addView(text("معلومات المنصة وإدارة البيانات", 13f, muted), margins(top = 5, bottom = 16))
-        val app = card().apply { setPadding(dp(16), dp(16), dp(16), dp(16)) }
-        app.addView(text("ألعاب", 19f, white, true))
-        app.addView(text("الإصدار $version", 13f, muted), margins(top = 5))
-        app.addView(text("منصة خفيفة لتصفح وتنزيل وتشغيل ألعاب HTML5.", 12f, muted), margins(top = 8))
-        parent.addView(app, margins(bottom = 12))
+        val appearance = card().apply { setPadding(dp(16), dp(16), dp(16), dp(16)) }
+        appearance.addView(text("المظهر", 18f, white, true))
+        appearance.addView(text("يتبع الهاتف تلقائياً أو اختر ما تفضله", 12f, muted), margins(top = 4, bottom = 13))
+        listOf(
+            Triple("system", "حسب إعدادات الهاتف", "يتبدل تلقائياً مع مظهر الجهاز"),
+            Triple("dark", "الوضع الداكن", "خلفية داكنة ولمسات تركوازية"),
+            Triple("light", "الوضع الفاتح", "خلفية فاتحة وألوان هادئة")
+        ).forEach { option ->
+            val selected = themeMode == option.first
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(12), dp(11), dp(12), dp(11))
+                background = rounded(if (selected) (if (dark) Color.parseColor("#244B4B") else Color.parseColor("#DDF5EF")) else soft, 13)
+                isClickable = true; isFocusable = true
+                setOnClickListener {
+                    themeMode = option.first
+                    getSharedPreferences("al3ab_preferences", MODE_PRIVATE).edit().putString("theme_mode", themeMode).apply()
+                    render()
+                }
+            }
+            val titleRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+            titleRow.addView(text(option.second, 14f, white, true), LinearLayout.LayoutParams(0, -2, 1f))
+            titleRow.addView(text(if (selected) "●" else "○", 18f, if (selected) accent else muted, true))
+            row.addView(titleRow)
+            row.addView(text(option.third, 11f, muted), margins(top = 4))
+            appearance.addView(row, margins(bottom = 8))
+        }
+        parent.addView(appearance, margins(bottom = 12))
+
         val library = card().apply { setPadding(dp(16), dp(16), dp(16), dp(16)) }
         library.addView(text("مكتبة الألعاب", 16f, white, true))
-        library.addView(text("المصدر: ${when (catalogSource) { "network" -> "الخادم"; "cache" -> "نسخة محفوظة"; else -> "غير متاح" }}", 12f, muted), margins(top = 5, bottom = 12))
-        library.addView(button("تحديث فهرس الألعاب", blue, Color.WHITE) { refreshCatalog(true) })
+        library.addView(text("المصدر: ${when (catalogSource) { \"network\" -> \"الخادم\"; \"cache\" -> \"نسخة محفوظة\"; else -> \"غير متاح\" }}", 12f, muted), margins(top = 5, bottom = 12))
+        library.addView(button("تحديث المكتبة", accent, accentText) { refreshCatalog(true) })
         parent.addView(library, margins(bottom = 12))
+
         val storage = card().apply { setPadding(dp(16), dp(16), dp(16), dp(16)) }
         val used = GameInstaller.installedGames(this).sumOf { directorySize(it.directory) }
         storage.addView(text("التخزين", 16f, white, true))
-        storage.addView(text("المساحة المستخدمة للألعاب: ${formatBytes(used)}", 12f, muted), margins(top = 7))
-        storage.addView(text("تُخزّن الألعاب في مساحة التطبيق الخاصة دون صلاحيات ملفات عامة.", 12f, muted), margins(top = 6))
-        parent.addView(storage)
+        storage.addView(text("المساحة المستخدمة: ${formatBytes(used)}", 12f, muted), margins(top = 7))
+        parent.addView(storage, margins(bottom = 12))
+        parent.addView(text("ألعاب  •  الإصدار $version", 11f, muted).apply { gravity = Gravity.CENTER }, margins(top = 12))
     }
 
     private fun buildDetails(parent: LinearLayout) {
@@ -208,7 +290,7 @@ class MainActivity : Activity() {
         info.addView(text("معلومات اللعبة", 16f, white, true))
         info.addView(text("حجم الحزمة: ${if (game.sizeBytes > 0) formatBytes(game.sizeBytes) else "غير محدد"}", 12f, muted), margins(top = 8))
         info.addView(text("العمل دون إنترنت: ${if (game.offlineSupported) "مدعوم حسب بيانات الناشر" else "غير مؤكد"}", 12f, muted), margins(top = 5))
-        info.addView(text("الحالة: ${if (game.canInstall) "متاحة للتنزيل" else "قيد التجهيز"}", 12f, if (game.canInstall) green else orange), margins(top = 5))
+        info.addView(text("الحالة: ${if (game.canInstall) "متاحة للتنزيل" else "قيد التجهيز"}", 12f, if (game.canInstall) accent else orange), margins(top = 5))
         parent.addView(info, margins(bottom = 12))
         if (installingId == game.id) {
             val progress = card().apply { setPadding(dp(16), dp(14), dp(16), dp(14)) }
@@ -217,10 +299,10 @@ class MainActivity : Activity() {
             progress.addView(ProgressBar(this).apply { isIndeterminate = true }, margins(top = 9))
             parent.addView(progress)
         } else if (installed != null) {
-            parent.addView(button("تشغيل اللعبة", green, Color.rgb(7, 26, 23)) { launch(game.id) }, margins(bottom = 8))
-            parent.addView(button("حذف اللعبة", Color.rgb(90, 48, 60), white) { confirmDelete(installed) })
+            parent.addView(button("تشغيل اللعبة", accent, accentText) { launch(game.id) }, margins(bottom = 8))
+            parent.addView(button("حذف اللعبة", danger, white) { confirmDelete(installed) })
         } else if (game.canInstall) {
-            parent.addView(button("تنزيل وتثبيت اللعبة", blue, Color.WHITE) { install(game) })
+            parent.addView(button("تنزيل وتثبيت اللعبة", accent, accentText) { install(game) })
         } else {
             parent.addView(text("هذه اللعبة مدرجة في الفهرس، لكن حزمة ZIP وبصمة SHA-256 لم تُنشرا بعد.", 12f, orange), margins(top = 5))
         }
@@ -229,7 +311,7 @@ class MainActivity : Activity() {
     private fun categoryStrip(): ScrollView {
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
         listOf("all" to "الكل", "adventure" to "مغامرة", "arcade" to "أركيد", "puzzle" to "ألغاز", "simulation" to "محاكاة").forEach { (key, title) ->
-            row.addView(button(title, if (category == key) blue else soft, if (category == key) Color.WHITE else muted) {
+            row.addView(button(title, if (category == key) accent else soft, if (category == key) accentText else muted) {
                 category = key
                 render()
             }, LinearLayout.LayoutParams(-2, dp(38)).apply { marginEnd = dp(7) })
@@ -278,14 +360,14 @@ class MainActivity : Activity() {
     }
 
     private fun bottomNav(): View {
-        val nav = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(dp(7), dp(7), dp(7), dp(8)); setBackgroundColor(Color.rgb(15, 22, 38)); layoutDirection = View.LAYOUT_DIRECTION_RTL }
+        val nav = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(dp(7), dp(7), dp(7), dp(8)); setBackgroundColor(panel); layoutDirection = View.LAYOUT_DIRECTION_RTL }
         val current = if (page == Page.DETAILS) Page.LIBRARY else page
         listOf(Triple(Page.HOME, "⌂", "الرئيسية"), Triple(Page.LIBRARY, "▦", "المكتبة"), Triple(Page.INSTALLED, "▣", "ألعابي"), Triple(Page.SETTINGS, "⚙", "الإعدادات")).forEach { (target, icon, label) ->
             val item = TextView(this).apply {
                 text = "$icon\n$label"
                 textSize = 11f
                 gravity = Gravity.CENTER
-                setTextColor(if (current == target) blue else muted)
+                setTextColor(if (current == target) accent else muted)
                 typeface = if (current == target) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
                 setPadding(dp(3), dp(6), dp(3), dp(5))
                 setOnClickListener { page = target; if (target == Page.HOME) category = "all"; render() }
