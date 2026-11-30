@@ -27,8 +27,8 @@ android {
 
         // versionCode must increase for every distributed update.
         // 1 was used by the first installed prototype; this build is version 2.
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
     }
 
     signingConfigs {
