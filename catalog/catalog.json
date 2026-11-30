@@ -16,20 +16,6 @@
       "availability": "available",
       "sourceRepository": "https://github.com/mostafasiho928-commits/planet-explorer-v6",
       "licenseNotice": "Contains embedded CC BY-NC 4.0 audio; commercial use requires separate permission."
-    },
-    {
-      "id": "platform-smoke-test",
-      "name": "اختبار المنصة",
-      "version": "1.0.0",
-      "description": "لعبة صغيرة مؤقتة لاختبار تنزيل الحزمة والتحقق من سلامتها وتثبيتها وتشغيلها محلياً باللمس ودون اتصال بالإنترنت.",
-      "category": "arcade",
-      "iconUrl": "",
-      "packageUrl": "https://raw.githubusercontent.com/mostafasiho928-commits/al3ab-android/main/catalog/games/platform-smoke-test.zip",
-      "size": 2425,
-      "sha256": "f45ecf3499832082b5bd2febfe48d8e1d1310a9817f37df453fe731e30b5fde6",
-      "offlineSupported": true,
-      "availability": "available",
-      "temporaryTest": true
     }
   ]
 }
