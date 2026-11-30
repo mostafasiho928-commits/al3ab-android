@@ -84,7 +84,8 @@ object GameInstaller {
             try {
                 if (!connection.url.protocol.equals("https", ignoreCase = true)) {
                     throw IllegalStateException("تم رفض تحويل التنزيل إلى اتصال غير آمن")
-                }\n                if (connection.responseCode !in 200..299) {
+                }
+                if (connection.responseCode !in 200..299) {
                     throw IllegalStateException("فشل التنزيل: HTTP ${connection.responseCode}")
                 }
 
