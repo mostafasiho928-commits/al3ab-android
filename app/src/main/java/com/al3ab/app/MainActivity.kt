@@ -334,16 +334,17 @@ class MainActivity : Activity() {
                 var lastProgressUi = 0L
                 GameInstaller.install(this, game) { done, total, stage ->
                     val now = System.currentTimeMillis()
-                    if (stage != "complete" && now - lastProgressUi < 500L) return@install
-                    lastProgressUi = now
-                    val msg = when (stage) {
-                        "download" -> "تم تنزيل ${formatBytes(done)} من ${formatBytes(total)}"
-                        "extract" -> "جارٍ فك ضغط الملفات بأمان..."
-                        else -> "اكتمل التثبيت"
-                    }
-                    main.post {
-                        installMessage = msg
-                        if (page == Page.DETAILS && selectedGame?.id == game.id) render()
+                    if (stage == "complete" || now - lastProgressUi >= 500L) {
+                        lastProgressUi = now
+                        val msg = when (stage) {
+                            "download" -> "تم تنزيل ${formatBytes(done)} من ${formatBytes(total)}"
+                            "extract" -> "جارٍ فك ضغط الملفات بأمان..."
+                            else -> "اكتمل التثبيت"
+                        }
+                        main.post {
+                            installMessage = msg
+                            if (page == Page.DETAILS && selectedGame?.id == game.id) render()
+                        }
                     }
                 }
                 main.post {
