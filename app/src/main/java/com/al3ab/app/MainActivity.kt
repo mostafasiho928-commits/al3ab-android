@@ -125,7 +125,7 @@ class MainActivity : Activity() {
             setHintTextColor(muted)
             setTextColor(white)
             textSize = 14f
-            singleLine = true
+            setSingleLine(true)
             setPadding(dp(15), dp(10), dp(15), dp(10))
             background = rounded(soft, 13)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
