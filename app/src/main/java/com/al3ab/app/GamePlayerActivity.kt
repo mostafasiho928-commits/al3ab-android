@@ -66,7 +66,18 @@ class GamePlayerActivity : Activity() {
                     view: WebView?,
                     request: WebResourceRequest?
                 ): android.webkit.WebResourceResponse? {
-                    return request?.url?.let { assetLoader.shouldInterceptRequest(it) }
+                    val uri = request?.url ?: return blockedResourceResponse()
+                    val isLocalGameResource =
+                        uri.scheme == "https" &&
+                        uri.host == WebViewAssetLoader.DEFAULT_DOMAIN &&
+                        (uri.path ?: "").startsWith("/games/$gameId/")
+
+                    // Block remote scripts, textures, fonts, audio, and other subresources.
+                    // A game's installed package must contain everything it needs to run offline.
+                    if (!isLocalGameResource) return blockedResourceResponse()
+
+                    // A missing local asset is blocked too; never fall through to the network.
+                    return assetLoader.shouldInterceptRequest(uri) ?: blockedResourceResponse()
                 }
 
                 override fun shouldOverrideUrlLoading(
