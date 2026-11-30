@@ -6,15 +6,16 @@
       "id": "planet-explorer",
       "name": "Planet Explorer",
       "version": "0.6.0",
-      "description": "لعبة استكشاف كواكب ثلاثية الأبعاد. يجري تجهيز حزمة مستقلة قابلة للتنزيل والتشغيل من داخل المنصة.",
+      "description": "لعبة استكشاف كواكب ثلاثية الأبعاد. حزمة منصة ألعاب تضم اعتماديات التشغيل محلياً؛ يلزم دعم WebGL.",
       "category": "adventure",
       "iconUrl": "",
-      "packageUrl": "",
-      "size": 0,
-      "sha256": "",
-      "offlineSupported": false,
-      "availability": "coming_soon",
-      "sourceRepository": "https://github.com/mostafasiho928-commits/planet-explorer-v6"
+      "packageUrl": "https://raw.githubusercontent.com/mostafasiho928-commits/al3ab-android/main/catalog/games/planet-explorer-0.6.0.zip",
+      "size": 7680203,
+      "sha256": "c3179774a86c07a3a5a73c817dfdc7f686c2a394e85b67e9e0690078eb143028",
+      "offlineSupported": true,
+      "availability": "available",
+      "sourceRepository": "https://github.com/mostafasiho928-commits/planet-explorer-v6",
+      "licenseNotice": "Contains embedded CC BY-NC 4.0 audio; commercial use requires separate permission."
     },
     {
       "id": "platform-smoke-test",
