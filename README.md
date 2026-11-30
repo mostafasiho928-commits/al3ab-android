@@ -24,7 +24,7 @@ The dedicated library repository described in the project plan is still a follow
 - Keep `applicationId` equal to `com.al3ab.app`.
 - Increase `versionCode` for every distributed update. Never reuse or lower it.
 - Update `versionName` for the human-readable release.
-- Keep the same signing key for every APK installed as an update. Changing the signing key requires a one-time uninstall/reinstall transition.
+- Keep the same signing key for every APK installed as an update. The initial prototype used a temporary GitHub-runner debug key; moving to the permanent Al3ab key requires a one-time uninstall/reinstall transition. Future APKs must use the permanent key.
 
 ## Build
 
