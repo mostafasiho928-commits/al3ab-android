@@ -331,7 +331,11 @@ class MainActivity : Activity() {
         render()
         io.execute {
             try {
+                var lastProgressUi = 0L
                 GameInstaller.install(this, game) { done, total, stage ->
+                    val now = System.currentTimeMillis()
+                    if (stage != "complete" && now - lastProgressUi < 500L) return@install
+                    lastProgressUi = now
                     val msg = when (stage) {
                         "download" -> "تم تنزيل ${formatBytes(done)} من ${formatBytes(total)}"
                         "extract" -> "جارٍ فك ضغط الملفات بأمان..."
