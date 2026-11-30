@@ -7,11 +7,13 @@ import android.view.View
 import android.view.WindowManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.webkit.WebViewAssetLoader
+import java.io.ByteArrayInputStream
 import java.io.File
 
 class GamePlayerActivity : Activity() {
@@ -125,6 +127,17 @@ class GamePlayerActivity : Activity() {
         setContentView(webView)
         webView.loadUrl(
             "https://${WebViewAssetLoader.DEFAULT_DOMAIN}/games/$gameId/index.html"
+        )
+    }
+
+    private fun blockedResourceResponse(): WebResourceResponse {
+        return WebResourceResponse(
+            "text/plain",
+            "UTF-8",
+            403,
+            "Forbidden",
+            mapOf("Cache-Control" to "no-store"),
+            ByteArrayInputStream(ByteArray(0))
         )
     }
 
