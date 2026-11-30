@@ -5,6 +5,17 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+val signingStorePath = System.getenv("AL3AB_KEYSTORE_PATH")
+val signingStorePassword = System.getenv("AL3AB_KEYSTORE_PASSWORD")
+val signingKeyAlias = System.getenv("AL3AB_KEY_ALIAS")
+val signingKeyPassword = System.getenv("AL3AB_KEY_PASSWORD")
+val hasStableSigning = listOf(
+    signingStorePath,
+    signingStorePassword,
+    signingKeyAlias,
+    signingKeyPassword
+).all { !it.isNullOrBlank() }
+
 android {
     namespace = "com.al3ab.app"
     compileSdk = 36
@@ -13,8 +24,38 @@ android {
         applicationId = "com.al3ab.app"
         minSdk = 23
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+
+        // versionCode must increase for every distributed update.
+        // 1 was used by the first installed prototype; this build is version 2.
+        versionCode = 2
+        versionName = "0.2.0"
+    }
+
+    signingConfigs {
+        if (hasStableSigning) {
+            create("al3abStable") {
+                storeFile = file(signingStorePath!!)
+                storePassword = signingStorePassword
+                keyAlias = signingKeyAlias
+                keyPassword = signingKeyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        getByName("debug") {
+            // When the repository secrets are configured, debug APKs also use
+            // the same permanent key so test updates do not change signatures.
+            if (hasStableSigning) {
+                signingConfig = signingConfigs.getByName("al3abStable")
+            }
+        }
+        getByName("release") {
+            isMinifyEnabled = false
+            if (hasStableSigning) {
+                signingConfig = signingConfigs.getByName("al3abStable")
+            }
+        }
     }
 
     compileOptions {
@@ -27,4 +68,8 @@ kotlin {
     compilerOptions {
         jvmTarget = JvmTarget.fromTarget("17")
     }
+}
+
+dependencies {
+    implementation("androidx.webkit:webkit:1.18.0")
 }
