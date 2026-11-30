@@ -22,7 +22,7 @@ android {
 
     defaultConfig {
         applicationId = "com.al3ab.app"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 35
 
         // versionCode must increase for every distributed update.
